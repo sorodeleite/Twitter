@@ -184,6 +184,8 @@ class Post {
     this.videoUrl,
     this.videoThumbnailUrl,
     this.externalMetricsAvailable = false,
+    this.externalRepliesAvailable = false,
+    this.externalViewsAvailable = false,
     this.externalRepliesCount = 0,
     this.linkUrl,
     this.linkTitle,
@@ -214,6 +216,8 @@ class Post {
   String? videoUrl;
   String? videoThumbnailUrl;
   bool externalMetricsAvailable;
+  bool externalRepliesAvailable;
+  bool externalViewsAvailable;
   int externalRepliesCount;
   String? linkUrl;
   String? linkTitle;
@@ -246,6 +250,8 @@ class Post {
         'videoUrl': videoUrl,
         'videoThumbnailUrl': videoThumbnailUrl,
         'externalMetricsAvailable': externalMetricsAvailable,
+        'externalRepliesAvailable': externalRepliesAvailable,
+        'externalViewsAvailable': externalViewsAvailable,
         'externalRepliesCount': externalRepliesCount,
         'linkUrl': linkUrl,
         'linkTitle': linkTitle,
@@ -277,6 +283,8 @@ class Post {
         videoUrl: j['videoUrl'] as String?,
         videoThumbnailUrl: j['videoThumbnailUrl'] as String?,
         externalMetricsAvailable: j['externalMetricsAvailable'] as bool? ?? false,
+        externalRepliesAvailable: j['externalRepliesAvailable'] as bool? ?? false,
+        externalViewsAvailable: j['externalViewsAvailable'] as bool? ?? false,
         externalRepliesCount: j['externalRepliesCount'] as int? ?? 0,
         linkUrl: j['linkUrl'] as String?,
         linkTitle: j['linkTitle'] as String?,
