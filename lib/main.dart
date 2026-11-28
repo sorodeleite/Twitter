@@ -312,10 +312,15 @@ class _MainShellState extends State<MainShell> with SingleTickerProviderStateMix
     if (!accounts.any((a) => a.isIllit)) {
       accounts.add(BotEngine.defaultAccounts()[1]);
     }
+    var addedExternalAccounts = false;
     for (final source in ExternalXService.sources) {
       if (!accounts.any((account) => account.id == source.id)) {
         accounts.add(source.toAccount());
+        addedExternalAccounts = true;
       }
+    }
+    if (addedExternalAccounts) {
+      _saveAll();
     }
 
     final rawPosts = widget.prefs.getString('posts_v3');
