@@ -498,6 +498,8 @@ class _MainShellState extends State<MainShell> with SingleTickerProviderStateMix
           local.reposts = remote.reposts;
           local.views = remote.views;
           local.externalRepliesCount = remote.externalRepliesCount;
+          local.externalRepliesAvailable = remote.externalRepliesAvailable;
+          local.externalViewsAvailable = remote.externalViewsAvailable;
           local.externalMetricsAvailable = true;
           enrichedExisting = true;
         }
