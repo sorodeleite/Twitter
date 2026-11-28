@@ -132,6 +132,89 @@ class ExternalXService {
     return '$sourceId-$hash';
   }
 
+
+  static int? _number(dynamic value) {
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+
+  static Future<Map<String, dynamic>?> _fetchStatus(String id) async {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+    try {
+      final request = await client.getUrl(
+        Uri.parse('https://api.fxtwitter.com/2/status/$id'),
+      );
+      request.headers.set(
+        HttpHeaders.userAgentHeader,
+        'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36',
+      );
+      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+      final response = await request.close().timeout(const Duration(seconds: 14));
+      if (response.statusCode != HttpStatus.ok) return null;
+      final decoded = jsonDecode(await utf8.decodeStream(response));
+      if (decoded is! Map<String, dynamic> || decoded['code'] != 200) return null;
+      final status = decoded['status'];
+      return status is Map<String, dynamic> ? status : null;
+    } catch (_) {
+      return null;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  static Future<void> _enrichPost(Post post) async {
+    final match = RegExp(r'/status/(\\d+)').firstMatch(post.linkUrl ?? '');
+    final id = match?.group(1);
+    if (id == null) return;
+    final status = await _fetchStatus(id);
+    if (status == null) return;
+
+    final likes = _number(status['likes']);
+    final reposts = _number(status['reposts']);
+    final replies = _number(status['replies']);
+    final views = _number(status['views']);
+    if (likes != null) post.likes = likes;
+    if (reposts != null) post.reposts = reposts;
+    if (views != null) post.views = views;
+    if (replies != null) post.externalRepliesCount = replies;
+    post.externalMetricsAvailable =
+        likes != null || reposts != null || replies != null || views != null;
+
+    final media = status['media'];
+    if (media is! Map<String, dynamic>) return;
+    final photos = media['photos'];
+    if (photos is List && photos.isNotEmpty && photos.first is Map) {
+      final photoUrl = (photos.first as Map)['url'];
+      if (photoUrl is String && photoUrl.startsWith('http')) {
+        post.imageUrl = photoUrl;
+      }
+    }
+
+    final videos = media['videos'];
+    if (videos is List && videos.isNotEmpty && videos.first is Map) {
+      final video = videos.first as Map;
+      final formats = video['formats'];
+      String? mp4Url;
+      if (formats is List) {
+        final mp4Formats = formats.whereType<Map>().where(
+          (format) => format['container'] == 'mp4' && format['url'] is String,
+        ).toList()
+          ..sort((a, b) => (_number(b['bitrate']) ?? 0).compareTo(_number(a['bitrate']) ?? 0));
+        if (mp4Formats.isNotEmpty) mp4Url = mp4Formats.first['url'] as String;
+      }
+      final fallbackUrl = video['url'];
+      if (mp4Url == null && fallbackUrl is String && fallbackUrl.toLowerCase().contains('.mp4')) {
+        mp4Url = fallbackUrl;
+      }
+      if (mp4Url != null) post.videoUrl = mp4Url;
+      final thumbnail = video['thumbnail_url'];
+      if (thumbnail is String && thumbnail.startsWith('http')) {
+        post.videoThumbnailUrl = thumbnail;
+      }
+    }
+  }
+
   static Future<List<Post>> fetch(ExternalXSource source) async {
     final url = 'https://fxtwitter.com/${source.handle}/feed.xml?count=25&safe=1';
     final xml = await _get(url);
@@ -178,6 +261,10 @@ class ExternalXService {
         linkTitle: 'Ver publicação no X',
         isBot: false,
       ));
+    }
+    for (var i = 0; i < posts.length; i += 5) {
+      final batch = posts.skip(i).take(5);
+      await Future.wait(batch.map(_enrichPost));
     }
     return posts;
   }
