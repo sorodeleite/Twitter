@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../models.dart';
 import 'avatar_widget.dart';
+import 'external_video_player.dart';
 
 class PostCard extends StatelessWidget {
   const PostCard({
@@ -142,7 +143,17 @@ class PostCard extends StatelessWidget {
                               accent: accent,
                             ),
                           ),
-                          if (media != null && media.isNotEmpty) ...[
+                          if (post.videoUrl != null && post.videoUrl!.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            ExternalVideoPlayer(
+                              url: post.videoUrl!,
+                              thumbnailUrl: post.videoThumbnailUrl,
+                              onOpenOriginal: () => launchUrl(
+                                Uri.parse(post.linkUrl!),
+                                mode: LaunchMode.externalApplication,
+                              ),
+                            ),
+                          ] else if (media != null && media.isNotEmpty) ...[
                             const SizedBox(height: 10),
                             GestureDetector(
                               onTap: () => _openImageViewer(context, media),
@@ -219,7 +230,9 @@ class PostCard extends StatelessWidget {
                               children: [
                                 _TweetAction(
                                   icon: Icons.chat_bubble_outline_rounded,
-                                  count: post.replies.length,
+                                  count: post.accountId.startsWith('external-')
+                                      ? (post.externalMetricsAvailable ? post.externalRepliesCount : 0)
+                                      : post.replies.length,
                                   color: secondary,
                                   onTap: post.accountId.startsWith('external-') && post.linkUrl != null
                                       ? () => launchUrl(
@@ -237,12 +250,19 @@ class PostCard extends StatelessWidget {
                                   active: post.reposted,
                                   color: secondary,
                                   activeColor: const Color(0xFF00BA7C),
-                                  onTap: () {
-                                    post.reposted = !post.reposted;
-                                    post.reposts = (post.reposts + (post.reposted ? 1 : -1)).clamp(0, 1 << 30);
-                                    onChanged();
-                                  },
-                                  tooltip: 'Repostar',
+                                  onTap: post.accountId.startsWith('external-') && post.linkUrl != null
+                                      ? () => launchUrl(
+                                            Uri.parse(post.linkUrl!),
+                                            mode: LaunchMode.externalApplication,
+                                          )
+                                      : () {
+                                          post.reposted = !post.reposted;
+                                          post.reposts = (post.reposts + (post.reposted ? 1 : -1)).clamp(0, 1 << 30);
+                                          onChanged();
+                                        },
+                                  tooltip: post.accountId.startsWith('external-')
+                                      ? 'Ver reposts no X'
+                                      : 'Repostar',
                                 ),
                                 _TweetAction(
                                   icon: post.liked
@@ -252,12 +272,19 @@ class PostCard extends StatelessWidget {
                                   active: post.liked,
                                   color: secondary,
                                   activeColor: const Color(0xFFF91880),
-                                  onTap: () {
-                                    post.liked = !post.liked;
-                                    post.likes = (post.likes + (post.liked ? 1 : -1)).clamp(0, 1 << 30);
-                                    onChanged();
-                                  },
-                                  tooltip: 'Curtir',
+                                  onTap: post.accountId.startsWith('external-') && post.linkUrl != null
+                                      ? () => launchUrl(
+                                            Uri.parse(post.linkUrl!),
+                                            mode: LaunchMode.externalApplication,
+                                          )
+                                      : () {
+                                          post.liked = !post.liked;
+                                          post.likes = (post.likes + (post.liked ? 1 : -1)).clamp(0, 1 << 30);
+                                          onChanged();
+                                        },
+                                  tooltip: post.accountId.startsWith('external-')
+                                      ? 'Curtir no X'
+                                      : 'Curtir',
                                 ),
                                 _TweetAction(
                                   icon: Icons.bar_chart_rounded,
