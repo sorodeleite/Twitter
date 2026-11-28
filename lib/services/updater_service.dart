@@ -36,52 +36,58 @@ class UpdaterService {
   static const int currentBuildNumber =
       int.fromEnvironment('BUILD_NUMBER', defaultValue: 0);
   static const String releasesPage = 'https://github.com/$repo/releases';
-  static const String _apiLatest = 'https://api.github.com/repos/$repo/releases/latest';
-  static const String _apiList = 'https://api.github.com/repos/$repo/releases?per_page=5';
+  static const String _apiList = 'https://api.github.com/repos/$repo/releases?per_page=20';
 
   static Future<ReleaseInfo> fetchLatestRelease() async {
-    Map<String, dynamic>? release;
-    final latest = await _getJson(_apiLatest);
-    if (latest is Map<String, dynamic>) {
-      release = latest;
-    } else {
-      final list = await _getJson(_apiList);
-      if (list is List && list.isNotEmpty) {
-        release = list.first as Map<String, dynamic>;
-      }
-    }
-    if (release == null) {
+    final response = await _getJson(_apiList);
+    if (response is! List || response.isEmpty) {
       throw const HttpException(
         'Nenhum release encontrado. O build do GitHub Actions ainda não publicou nada.',
       );
     }
 
-    final tag = release['tag_name'] as String? ?? '';
-    final match = RegExp(r'(\d+)\s*$').firstMatch(tag);
-    final buildNum = match != null ? int.tryParse(match.group(1)!) ?? 0 : 0;
+    final candidates = response
+        .whereType<Map<String, dynamic>>()
+        .where((item) => item['draft'] != true)
+        .map((item) {
+          final tag = item['tag_name'] as String? ?? '';
+          final match = RegExp(r'(\d+)\s*$').firstMatch(tag);
+          final build = match != null ? int.tryParse(match.group(1)!) ?? 0 : 0;
+          final assets = item['assets'] as List<dynamic>? ?? [];
+          Map<String, dynamic>? apk;
+          for (final asset in assets) {
+            if (asset is Map<String, dynamic> &&
+                (asset['name'] as String? ?? '').toLowerCase().endsWith('.apk') &&
+                asset['browser_download_url'] is String) {
+              apk = asset;
+              break;
+            }
+          }
+          return (release: item, build: build, apk: apk);
+        })
+        .where((entry) => entry.build > 0 && entry.apk != null)
+        .toList()
+      ..sort((a, b) => b.build.compareTo(a.build));
 
-    String? apkUrl;
-    var apkSize = 0;
-    final assets = release['assets'] as List<dynamic>? ?? [];
-    for (final asset in assets) {
-      final a = asset as Map<String, dynamic>;
-      final url = a['browser_download_url'] as String?;
-      final name = (a['name'] as String? ?? '').toLowerCase();
-      if (url != null && name.endsWith('.apk')) {
-        apkUrl = url;
-        apkSize = a['size'] as int? ?? 0;
-        break;
-      }
+    if (candidates.isEmpty) {
+      throw const HttpException(
+        'Nenhum release com APK encontrado. Aguarde a publicação do próximo build.',
+      );
     }
+
+    final selected = candidates.first;
+    final release = selected.release;
+    final apk = selected.apk!;
+    final tag = release['tag_name'] as String? ?? '';
 
     return ReleaseInfo(
       tagName: tag,
       name: release['name'] as String? ?? tag,
       body: release['body'] as String? ?? '',
       htmlUrl: release['html_url'] as String? ?? releasesPage,
-      apkUrl: apkUrl,
-      apkSize: apkSize,
-      buildNumber: buildNum,
+      apkUrl: apk['browser_download_url'] as String?,
+      apkSize: apk['size'] as int? ?? 0,
+      buildNumber: selected.build,
       publishedAt: DateTime.tryParse(release['published_at'] as String? ?? ''),
     );
   }
