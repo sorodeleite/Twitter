@@ -27,8 +27,15 @@ class _AccountsPageState extends State<AccountsPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final friends = widget.accounts.where((a) => !a.isMe && a.isFriend).toList();
-    final bots = widget.accounts.where((a) => !a.isMe && !a.isFriend).toList();
+    final externalSources = widget.accounts
+        .where((a) => a.id.startsWith('external-'))
+        .toList();
+    final friends = widget.accounts
+        .where((a) => !a.isMe && a.isFriend && !a.id.startsWith('external-'))
+        .toList();
+    final bots = widget.accounts
+        .where((a) => !a.isMe && !a.isFriend && !a.id.startsWith('external-'))
+        .toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -70,6 +77,15 @@ class _AccountsPageState extends State<AccountsPage> {
           const SizedBox(height: 20),
           _sectionTitle('BOTS & ATUALIZAÇÕES', bots.length),
           for (final acc in bots) _accountTile(context, acc),
+          const SizedBox(height: 20),
+          _sectionTitle('FONTES EXTERNAS', externalSources.length),
+          if (externalSources.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text('As contas acompanhadas aparecerão aqui.',
+                  style: TextStyle(color: Colors.grey)),
+            ),
+          for (final acc in externalSources) _accountTile(context, acc),
         ],
       ),
     );
