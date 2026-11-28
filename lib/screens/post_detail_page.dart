@@ -229,8 +229,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ],
                       const SizedBox(height: 14),
                       Text(
-                        '${formatClock(p.createdAtMs)} · ${formatFullDateTime(p.createdAtMs).split('· ').last} · '
-                        '${formatCount(p.views)} visualizações',
+                        '${formatClock(p.createdAtMs)} · ${formatFullDateTime(p.createdAtMs).split('· ').last}'
+                        '${(!p.accountId.startsWith('external-') || p.externalMetricsAvailable) ? ' · ${formatCount(p.views)} visualizações' : ''}',
                         style: TextStyle(color: secondary, fontSize: 13),
                       ),
                       const Divider(height: 22),
@@ -312,7 +312,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   ),
                 ),
                 Divider(height: 0.7, thickness: 0.7, color: theme.dividerColor),
-                Padding(
+                if (!p.accountId.startsWith('external-')) Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
                   child: Row(
                     children: [
@@ -336,7 +336,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ],
                   ),
                 ),
-                if (p.replies.isEmpty)
+                if (!p.accountId.startsWith('external-') && p.replies.isEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 22, 20, 40),
                     child: Center(
@@ -347,7 +347,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ),
                     ),
                   ),
-                for (final r in p.replies) _buildReply(r, secondary, accent, theme),
+                if (!p.accountId.startsWith('external-'))
+                  for (final r in p.replies) _buildReply(r, secondary, accent, theme),
                 const SizedBox(height: 30),
               ],
             ),
