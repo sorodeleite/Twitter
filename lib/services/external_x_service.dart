@@ -164,7 +164,7 @@ class ExternalXService {
   }
 
   static Future<void> _enrichPost(Post post) async {
-    final match = RegExp(r'/status/(\\d+)').firstMatch(post.linkUrl ?? '');
+    final match = RegExp(r'/status/(\d+)').firstMatch(post.linkUrl ?? '');
     final id = match?.group(1);
     if (id == null) return;
     final status = await _fetchStatus(id);
