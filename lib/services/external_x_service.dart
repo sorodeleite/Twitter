@@ -178,6 +178,8 @@ class ExternalXService {
     if (reposts != null) post.reposts = reposts;
     if (views != null) post.views = views;
     if (replies != null) post.externalRepliesCount = replies;
+    post.externalRepliesAvailable = replies != null;
+    post.externalViewsAvailable = views != null;
     post.externalMetricsAvailable =
         likes != null || reposts != null || replies != null || views != null;
 
