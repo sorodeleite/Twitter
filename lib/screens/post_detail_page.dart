@@ -8,6 +8,7 @@ import '../models.dart';
 import '../services/bot_engine.dart';
 import '../widgets/avatar_widget.dart';
 import '../widgets/post_card.dart';
+import '../widgets/external_video_player.dart';
 
 class PostDetailPage extends StatefulWidget {
   const PostDetailPage({
@@ -176,7 +177,17 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         style: TextStyle(fontSize: 17, height: 1.4, color: primaryText),
                         accent: accent,
                       ),
-                      if (media != null && media.isNotEmpty) ...[
+                      if (p.videoUrl != null && p.videoUrl!.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        ExternalVideoPlayer(
+                          url: p.videoUrl!,
+                          thumbnailUrl: p.videoThumbnailUrl,
+                          onOpenOriginal: () => launchUrl(
+                            Uri.parse(p.linkUrl!),
+                            mode: LaunchMode.externalApplication,
+                          ),
+                        ),
+                      ] else if (media != null && media.isNotEmpty) ...[
                         const SizedBox(height: 12),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(16),
@@ -229,7 +240,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           const SizedBox(width: 18),
                           _stat('${formatCount(p.likes)}', 'Curtidas'),
                           const SizedBox(width: 18),
-                          _stat('${formatCount(p.replies.length)}', 'Respostas'),
+                          _stat('${formatCount(p.accountId.startsWith('external-') ? p.externalRepliesCount : p.replies.length)}', 'Respostas'),
                           const SizedBox(width: 18),
                           _stat('${formatCount(p.bookmarked ? 1 : 0)}', 'Salvos'),
                         ],
@@ -240,31 +251,40 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         children: [
                           IconButton(
                             tooltip: 'Responder',
-                            onPressed: () => _focusComposer(),
+                            onPressed: p.accountId.startsWith('external-') && p.linkUrl != null
+                                ? () => launchUrl(Uri.parse(p.linkUrl!),
+                                    mode: LaunchMode.externalApplication)
+                                : () => _focusComposer(),
                             icon: Icon(Icons.chat_bubble_outline_rounded, color: secondary),
                           ),
                           IconButton(
                             tooltip: 'Repostar',
-                            onPressed: () {
-                              setState(() {
-                                p.reposted = !p.reposted;
-                                p.reposts =
-                                    (p.reposts + (p.reposted ? 1 : -1)).clamp(0, 1 << 30);
-                              });
-                              widget.onChanged();
-                            },
+                            onPressed: p.accountId.startsWith('external-') && p.linkUrl != null
+                                ? () => launchUrl(Uri.parse(p.linkUrl!),
+                                    mode: LaunchMode.externalApplication)
+                                : () {
+                                    setState(() {
+                                      p.reposted = !p.reposted;
+                                      p.reposts =
+                                          (p.reposts + (p.reposted ? 1 : -1)).clamp(0, 1 << 30);
+                                    });
+                                    widget.onChanged();
+                                  },
                             icon: Icon(Icons.repeat_rounded,
                                 color: p.reposted ? const Color(0xFF00BA7C) : secondary),
                           ),
                           IconButton(
                             tooltip: 'Curtir',
-                            onPressed: () {
-                              setState(() {
-                                p.liked = !p.liked;
-                                p.likes = (p.likes + (p.liked ? 1 : -1)).clamp(0, 1 << 30);
-                              });
-                              widget.onChanged();
-                            },
+                            onPressed: p.accountId.startsWith('external-') && p.linkUrl != null
+                                ? () => launchUrl(Uri.parse(p.linkUrl!),
+                                    mode: LaunchMode.externalApplication)
+                                : () {
+                                    setState(() {
+                                      p.liked = !p.liked;
+                                      p.likes = (p.likes + (p.liked ? 1 : -1)).clamp(0, 1 << 30);
+                                    });
+                                    widget.onChanged();
+                                  },
                             icon: Icon(
                               p.liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                               color: p.liked ? const Color(0xFFF91880) : secondary,
@@ -332,7 +352,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
               ],
             ),
           ),
-          _buildComposer(theme, secondary),
+          if (!p.accountId.startsWith('external-')) _buildComposer(theme, secondary),
         ],
       ),
     );
