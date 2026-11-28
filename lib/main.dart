@@ -487,11 +487,33 @@ class _MainShellState extends State<MainShell> with SingleTickerProviderStateMix
     try {
       final fetched = await ExternalXService.fetchAll();
       if (!mounted) return;
-      final existing = posts.map((post) => post.id).toSet();
-      final fresh = fetched.where((post) => !existing.contains(post.id)).toList();
-      if (fresh.isNotEmpty) {
+      final existingById = {for (final post in posts) post.id: post};
+      final fresh = fetched.where((post) => !existingById.containsKey(post.id)).toList();
+      var enrichedExisting = false;
+      for (final remote in fetched) {
+        final local = existingById[remote.id];
+        if (local == null || !local.accountId.startsWith('external-')) continue;
+        if (remote.externalMetricsAvailable) {
+          local.likes = remote.likes;
+          local.reposts = remote.reposts;
+          local.views = remote.views;
+          local.externalRepliesCount = remote.externalRepliesCount;
+          local.externalMetricsAvailable = true;
+          enrichedExisting = true;
+        }
+        if (remote.videoUrl != null && local.videoUrl != remote.videoUrl) {
+          local.videoUrl = remote.videoUrl;
+          local.videoThumbnailUrl = remote.videoThumbnailUrl;
+          enrichedExisting = true;
+        }
+        if (remote.imageUrl != null && local.imageUrl != remote.imageUrl) {
+          local.imageUrl = remote.imageUrl;
+          enrichedExisting = true;
+        }
+      }
+      if (fresh.isNotEmpty || enrichedExisting) {
         setState(() {
-          posts.insertAll(0, fresh);
+          if (fresh.isNotEmpty) posts.insertAll(0, fresh);
           _sortTimeline();
           for (final source in ExternalXService.sources) {
             final sourcePosts = fresh.where((post) => post.accountId == source.id).toList();
