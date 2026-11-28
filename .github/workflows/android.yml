@@ -78,17 +78,17 @@ jobs:
           retention-days: 14
 
       - name: Publish GitHub Release with APK
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-build-${{ github.run_number }}
           name: Twitter Android build #${{ github.run_number }}
-          prerelease: false
-          make_latest: true
+          prerelease: ${{ github.ref != 'refs/heads/main' }}
+          make_latest: ${{ github.ref == 'refs/heads/main' }}
           body: |
             Build automático do Twitter (vida revisada ♡).
 
-            **Como atualizar:** abra o app e toque no ⋮ → "Atualizar aplicativo". Ele procura este release, baixa o APK e abre o instalador. Também dá para baixar o `app-release.apk` aqui nos Assets.
+            **Como atualizar:** abra o app e toque no ⋮ → "Atualizar aplicativo". Também dá para baixar o APK nos Assets deste release.
 
-            ⚠️ Esta é a primeira build assinada com a chave fixa do projeto. Se você instalou uma versão anterior, desinstale uma única vez antes de instalar esta. Depois disso, todas as próximas atualizam por cima sem perder nada.
+            Builds da branch de desenvolvimento são pré-lançamentos; a versão estável continua sendo publicada somente pela branch main.
           files: build/app/outputs/flutter-apk/app-release-signed.apk
