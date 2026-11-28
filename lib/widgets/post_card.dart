@@ -231,7 +231,7 @@ class PostCard extends StatelessWidget {
                                 _TweetAction(
                                   icon: Icons.chat_bubble_outline_rounded,
                                   count: post.accountId.startsWith('external-')
-                                      ? (post.externalMetricsAvailable ? post.externalRepliesCount : 0)
+                                      ? (post.externalRepliesAvailable ? post.externalRepliesCount : 0)
                                       : post.replies.length,
                                   color: secondary,
                                   onTap: post.accountId.startsWith('external-') && post.linkUrl != null
