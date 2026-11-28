@@ -181,6 +181,10 @@ class Post {
     this.verified = false,
     this.image,
     this.imageUrl,
+    this.videoUrl,
+    this.videoThumbnailUrl,
+    this.externalMetricsAvailable = false,
+    this.externalRepliesCount = 0,
     this.linkUrl,
     this.linkTitle,
     this.likes = 0,
@@ -207,6 +211,10 @@ class Post {
   bool verified;
   String? image;
   String? imageUrl;
+  String? videoUrl;
+  String? videoThumbnailUrl;
+  bool externalMetricsAvailable;
+  int externalRepliesCount;
   String? linkUrl;
   String? linkTitle;
   int likes;
@@ -235,6 +243,10 @@ class Post {
         'verified': verified,
         'image': image,
         'imageUrl': imageUrl,
+        'videoUrl': videoUrl,
+        'videoThumbnailUrl': videoThumbnailUrl,
+        'externalMetricsAvailable': externalMetricsAvailable,
+        'externalRepliesCount': externalRepliesCount,
         'linkUrl': linkUrl,
         'linkTitle': linkTitle,
         'likes': likes,
@@ -262,6 +274,10 @@ class Post {
         verified: j['verified'] as bool? ?? false,
         image: j['image'] as String?,
         imageUrl: j['imageUrl'] as String?,
+        videoUrl: j['videoUrl'] as String?,
+        videoThumbnailUrl: j['videoThumbnailUrl'] as String?,
+        externalMetricsAvailable: j['externalMetricsAvailable'] as bool? ?? false,
+        externalRepliesCount: j['externalRepliesCount'] as int? ?? 0,
         linkUrl: j['linkUrl'] as String?,
         linkTitle: j['linkTitle'] as String?,
         likes: j['likes'] as int? ?? 0,
