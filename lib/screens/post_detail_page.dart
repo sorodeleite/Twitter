@@ -230,18 +230,21 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       const SizedBox(height: 14),
                       Text(
                         '${formatClock(p.createdAtMs)} · ${formatFullDateTime(p.createdAtMs).split('· ').last}'
-                        '${(!p.accountId.startsWith('external-') || p.externalMetricsAvailable) ? ' · ${formatCount(p.views)} visualizações' : ''}',
+                        '${(!p.accountId.startsWith('external-') || p.externalViewsAvailable) ? ' · ${formatCount(p.views)} visualizações' : ''}',
                         style: TextStyle(color: secondary, fontSize: 13),
                       ),
                       const Divider(height: 22),
-                      Row(
+                      if (!p.accountId.startsWith('external-') || p.externalMetricsAvailable)
+                        Row(
                         children: [
                           _stat('${formatCount(p.reposts)}', 'Reposts'),
                           const SizedBox(width: 18),
                           _stat('${formatCount(p.likes)}', 'Curtidas'),
                           const SizedBox(width: 18),
-                          _stat('${formatCount(p.accountId.startsWith('external-') ? p.externalRepliesCount : p.replies.length)}', 'Respostas'),
-                          const SizedBox(width: 18),
+                          if (!p.accountId.startsWith('external-') || p.externalRepliesAvailable) ...[
+                            _stat('${formatCount(p.accountId.startsWith('external-') ? p.externalRepliesCount : p.replies.length)}', 'Respostas'),
+                            const SizedBox(width: 18),
+                          ],
                           _stat('${formatCount(p.bookmarked ? 1 : 0)}', 'Salvos'),
                         ],
                       ),
