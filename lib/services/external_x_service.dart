@@ -244,7 +244,7 @@ class ExternalXService {
             .map((photo) => photo['url'])
             .whereType<String>()
             .where((url) => url.startsWith('http'))
-            .take(4)
+            .take(20)
             .toList()
         : <String>[];
     final imageUrl = imageUrls.isNotEmpty ? imageUrls.first : null;
@@ -336,7 +336,7 @@ class ExternalXService {
           .map((photo) => photo['url'])
           .whereType<String>()
           .where((url) => url.startsWith('http'))
-          .take(4)
+          .take(20)
           .toList();
       post.imageUrls = imageUrls;
       post.imageUrl = imageUrls.isNotEmpty ? imageUrls.first : null;
