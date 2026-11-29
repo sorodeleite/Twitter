@@ -238,12 +238,16 @@ class ExternalXService {
         ? Map<String, dynamic>.from(status['media'] as Map)
         : <String, dynamic>{};
 
-    String? imageUrl;
     final photos = media['photos'];
-    if (photos is List && photos.isNotEmpty && photos.first is Map) {
-      final url = (photos.first as Map)['url'];
-      if (url is String && url.startsWith('http')) imageUrl = url;
-    }
+    final imageUrls = photos is List
+        ? photos.whereType<Map>()
+            .map((photo) => photo['url'])
+            .whereType<String>()
+            .where((url) => url.startsWith('http'))
+            .take(4)
+            .toList()
+        : <String>[];
+    final imageUrl = imageUrls.isNotEmpty ? imageUrls.first : null;
 
     String? videoUrl;
     String? thumbnailUrl;
@@ -288,6 +292,7 @@ class ExternalXService {
           : timestamp * 1000,
       verified: verified,
       imageUrl: imageUrl,
+      imageUrls: imageUrls,
       videoUrl: videoUrl,
       videoThumbnailUrl: thumbnailUrl,
       linkUrl: status['url'] is String ? status['url'] as String : null,
@@ -326,11 +331,15 @@ class ExternalXService {
     final media = status['media'];
     if (media is! Map<String, dynamic>) return;
     final photos = media['photos'];
-    if (photos is List && photos.isNotEmpty && photos.first is Map) {
-      final photoUrl = (photos.first as Map)['url'];
-      if (photoUrl is String && photoUrl.startsWith('http')) {
-        post.imageUrl = photoUrl;
-      }
+    if (photos is List) {
+      final imageUrls = photos.whereType<Map>()
+          .map((photo) => photo['url'])
+          .whereType<String>()
+          .where((url) => url.startsWith('http'))
+          .take(4)
+          .toList();
+      post.imageUrls = imageUrls;
+      post.imageUrl = imageUrls.isNotEmpty ? imageUrls.first : null;
     }
 
     final videos = media['videos'];
