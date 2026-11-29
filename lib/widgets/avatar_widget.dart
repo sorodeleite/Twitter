@@ -169,7 +169,7 @@ class PostImageCarousel extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final cardWidth = constraints.maxWidth * 0.56;
-        final cardHeight = (cardWidth / 0.60).clamp(0.0, maxHeight);
+        final cardHeight = (cardWidth / 0.60).clamp(0.0, maxHeight).toDouble();
         final actualWidth = cardHeight == maxHeight
             ? cardHeight * 0.60
             : cardWidth;
