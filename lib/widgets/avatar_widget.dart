@@ -139,12 +139,12 @@ class AppMediaImage extends StatelessWidget {
 }
 
 
-class PostImageCarousel extends StatefulWidget {
+class PostImageCarousel extends StatelessWidget {
   const PostImageCarousel({
     super.key,
     required this.images,
     this.onImageTap,
-    this.maxHeight = 290,
+    this.maxHeight = 440,
   });
 
   final List<String> images;
@@ -152,87 +152,56 @@ class PostImageCarousel extends StatefulWidget {
   final double maxHeight;
 
   @override
-  State<PostImageCarousel> createState() => _PostImageCarouselState();
-}
-
-class _PostImageCarouselState extends State<PostImageCarousel> {
-  int _index = 0;
-
-  @override
   Widget build(BuildContext context) {
-    final images = widget.images.where((image) => image.isNotEmpty).take(4).toList();
-    if (images.isEmpty) return const SizedBox.shrink();
+    final media = images.where((image) => image.isNotEmpty).take(20).toList();
+    if (media.isEmpty) return const SizedBox.shrink();
 
-    if (images.length == 1) {
+    if (media.length == 1) {
       return ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: widget.maxHeight),
+        constraints: BoxConstraints(maxHeight: maxHeight),
         child: GestureDetector(
-          onTap: widget.onImageTap == null ? null : () => widget.onImageTap!(images.first),
-          child: AppMediaImage(path: images.first),
+          onTap: onImageTap == null ? null : () => onImageTap!(media.first),
+          child: AppMediaImage(path: media.first),
         ),
       );
     }
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: AspectRatio(
-        aspectRatio: 1.18,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            PageView.builder(
-              itemCount: images.length,
-              onPageChanged: (index) => setState(() => _index = index),
-              itemBuilder: (context, index) => GestureDetector(
-                onTap: widget.onImageTap == null
-                    ? null
-                    : () => widget.onImageTap!(images[index]),
-                child: AppMediaImage(path: images[index]),
-              ),
-            ),
-            Positioned(
-              bottom: 10,
-              left: 0,
-              right: 0,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  images.length,
-                  (index) => AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    width: _index == index ? 16 : 6,
-                    height: 6,
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: _index == index ? 0.95 : 0.55),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardWidth = constraints.maxWidth * 0.56;
+        final cardHeight = (cardWidth / 0.60).clamp(0.0, maxHeight);
+        final actualWidth = cardHeight == maxHeight
+            ? cardHeight * 0.60
+            : cardWidth;
+
+        return SizedBox(
+          height: cardHeight,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.zero,
+            itemCount: media.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, index) => SizedBox(
+              width: actualWidth,
+              height: cardHeight,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: GestureDetector(
+                  onTap: onImageTap == null
+                      ? null
+                      : () => onImageTap!(media[index]),
+                  child: AppMediaImage(
+                    path: media[index],
+                    height: cardHeight,
+                    fit: BoxFit.cover,
                   ),
                 ),
               ),
             ),
-            Positioned(
-              top: 9,
-              right: 9,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.58),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '${_index + 1}/${images.length}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
