@@ -43,6 +43,72 @@ class ExternalXService {
       handle: 'ILLITHQBR',
       avatarEmoji: '📰',
     ),
+    ExternalXSource(
+      id: 'external-heartipink',
+      name: 'heartipink',
+      handle: 'heartipink',
+      avatarEmoji: '🎀',
+    ),
+    ExternalXSource(
+      id: 'external-bomigvee',
+      name: 'Bomigvee',
+      handle: 'Bomigvee',
+      avatarEmoji: '🩷',
+    ),
+    ExternalXSource(
+      id: 'external-9irlly',
+      name: '9irlly',
+      handle: '9irlly',
+      avatarEmoji: '🪽',
+    ),
+    ExternalXSource(
+      id: 'external-rilakkuma_gyr',
+      name: 'rilakkuma_gyr',
+      handle: 'rilakkuma_gyr',
+      avatarEmoji: '🧸',
+    ),
+    ExternalXSource(
+      id: 'external-kikilala_sanrio',
+      name: 'kikilala_sanrio',
+      handle: 'kikilala_sanrio',
+      avatarEmoji: '🌟',
+    ),
+    ExternalXSource(
+      id: 'external-wishmemell',
+      name: 'Wishmemell',
+      handle: 'Wishmemell',
+      avatarEmoji: '☁️',
+    ),
+    ExternalXSource(
+      id: 'external-sanrio_news',
+      name: 'sanrio_news',
+      handle: 'sanrio_news',
+      avatarEmoji: '🎀',
+    ),
+    ExternalXSource(
+      id: 'external-jinbesan_sanx',
+      name: 'jinbesan_sanx',
+      handle: 'jinbesan_sanx',
+      avatarEmoji: '🐬',
+    ),
+    ExternalXSource(
+      id: 'external-sanx_netshop',
+      name: 'sanx_netshop',
+      handle: 'sanx_netshop',
+      avatarEmoji: '🛍️',
+    ),
+    ExternalXSource(
+      id: 'external-elit_quprids',
+      name: 'elit_quprids',
+      handle: 'elit_quprids',
+      avatarEmoji: '💗',
+    ),
+    ExternalXSource(
+      id: 'external-rongnee',
+      name: 'rongnee',
+      handle: 'rongnee',
+      avatarEmoji: '🌷',
+    ),
   ];
 
   static Future<String?> _get(String url) async {
@@ -91,6 +157,7 @@ class ExternalXService {
         .replaceAll(RegExp(r'</p\s*>', caseSensitive: false), '\n\n')
         .replaceAll(RegExp(r'<[^>]*>'), ' ');
     return decoded
+        .replaceAll(RegExp(r'(^|\\n)\\s*media\\s*(?=\\n|$)', caseSensitive: false), '\\n')
         .replaceAll(RegExp(r'[ \t]+'), ' ')
         .replaceAll(RegExp(r'\n\s*\n\s*\n+'), '\n\n')
         .trim();
@@ -264,7 +331,7 @@ class ExternalXService {
         isBot: false,
       ));
     }
-    for (var i = 0; i < posts.length; i += 5) {
+    for (var i = 0; i < posts.length && i < 10; i += 5) {
       final batch = posts.skip(i).take(5);
       await Future.wait(batch.map(_enrichPost));
     }
