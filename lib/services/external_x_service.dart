@@ -306,13 +306,22 @@ class ExternalXService {
       final mediaContent = _attribute(item, 'media:content', 'url');
       final mediaThumbnail = _attribute(item, 'media:thumbnail', 'url');
       final mediaCandidates = [enclosure, mediaContent, mediaThumbnail].whereType<String>();
+      final videoCandidate = mediaCandidates.firstWhere(
+        (candidate) {
+          final lower = candidate.toLowerCase();
+          return lower.contains('.mp4') || lower.contains('/vid/');
+        },
+        orElse: () => '',
+      );
       final imageCandidate = mediaCandidates.firstWhere(
-        (candidate) =>
-            !candidate.toLowerCase().contains('.mp4') &&
-            !candidate.toLowerCase().contains('video'),
+        (candidate) {
+          final lower = candidate.toLowerCase();
+          return !lower.contains('.mp4') && !lower.contains('/vid/') && !lower.contains('video');
+        },
         orElse: () => '',
       );
       final imageUrl = imageCandidate.isEmpty ? null : imageCandidate;
+      final videoUrl = videoCandidate.isEmpty ? null : videoCandidate;
       final permalink = link.startsWith('http')
           ? link
           : (guid.startsWith('http') ? guid : 'https://x.com/${source.handle}');
@@ -326,6 +335,8 @@ class ExternalXService {
         text: text,
         createdAtMs: _date(_tag(item, 'pubDate')),
         imageUrl: imageUrl,
+        videoUrl: videoUrl,
+        videoThumbnailUrl: mediaThumbnail,
         linkUrl: permalink,
         linkTitle: 'Ver publicação no X',
         isBot: false,
