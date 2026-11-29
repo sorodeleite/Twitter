@@ -137,3 +137,102 @@ class AppMediaImage extends StatelessWidget {
         child: const Icon(Icons.broken_image_outlined, color: Colors.grey),
       );
 }
+
+
+class PostImageCarousel extends StatefulWidget {
+  const PostImageCarousel({
+    super.key,
+    required this.images,
+    this.onImageTap,
+    this.maxHeight = 290,
+  });
+
+  final List<String> images;
+  final ValueChanged<String>? onImageTap;
+  final double maxHeight;
+
+  @override
+  State<PostImageCarousel> createState() => _PostImageCarouselState();
+}
+
+class _PostImageCarouselState extends State<PostImageCarousel> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final images = widget.images.where((image) => image.isNotEmpty).take(4).toList();
+    if (images.isEmpty) return const SizedBox.shrink();
+
+    if (images.length == 1) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: widget.maxHeight),
+        child: GestureDetector(
+          onTap: widget.onImageTap == null ? null : () => widget.onImageTap!(images.first),
+          child: AppMediaImage(path: images.first),
+        ),
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: AspectRatio(
+        aspectRatio: 1.18,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              itemCount: images.length,
+              onPageChanged: (index) => setState(() => _index = index),
+              itemBuilder: (context, index) => GestureDetector(
+                onTap: widget.onImageTap == null
+                    ? null
+                    : () => widget.onImageTap!(images[index]),
+                child: AppMediaImage(path: images[index]),
+              ),
+            ),
+            Positioned(
+              bottom: 10,
+              left: 0,
+              right: 0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  images.length,
+                  (index) => AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: _index == index ? 16 : 6,
+                    height: 6,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: _index == index ? 0.95 : 0.55),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 9,
+              right: 9,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.58),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${_index + 1}/${images.length}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
