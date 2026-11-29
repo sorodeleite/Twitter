@@ -353,6 +353,18 @@ class PostCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (post.linkUrl != null && post.linkUrl!.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.open_in_new_rounded),
+                title: const Text('Ver publicação no X'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  launchUrl(
+                    Uri.parse(post.linkUrl!),
+                    mode: LaunchMode.externalApplication,
+                  );
+                },
+              ),
             if (post.videoUrl != null && post.videoUrl!.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.video_library_outlined),
@@ -478,12 +490,7 @@ class _QuotedPostCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return InkWell(
-      onTap: post.linkUrl != null
-          ? () => launchUrl(
-                Uri.parse(post.linkUrl!),
-                mode: LaunchMode.externalApplication,
-              )
-          : null,
+      onTap: null,
       borderRadius: BorderRadius.circular(14),
       child: Container(
         width: double.infinity,
