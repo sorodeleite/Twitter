@@ -239,7 +239,7 @@ class Post {
 
   String? get mediaPath => image ?? imageUrl;
   List<String> get mediaPaths => imageUrls.isNotEmpty
-      ? imageUrls.take(4).toList()
+      ? imageUrls.take(20).toList()
       : (mediaPath != null && mediaPath!.isNotEmpty ? [mediaPath!] : []);
 
   Map<String, dynamic> toJson() => {
@@ -289,7 +289,7 @@ class Post {
         verified: j['verified'] as bool? ?? false,
         image: j['image'] as String?,
         imageUrl: j['imageUrl'] as String?,
-        imageUrls: (j['imageUrls'] as List?)?.whereType<String>().take(4).toList() ?? [],
+        imageUrls: (j['imageUrls'] as List?)?.whereType<String>().take(20).toList() ?? [],
         videoUrl: j['videoUrl'] as String?,
         videoThumbnailUrl: j['videoThumbnailUrl'] as String?,
         externalMetricsAvailable: j['externalMetricsAvailable'] as bool? ?? false,
