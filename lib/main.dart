@@ -495,7 +495,7 @@ class _MainShellState extends State<MainShell> with SingleTickerProviderStateMix
         if (local == null || !local.accountId.startsWith('external-')) continue;
         if (remote.externalMetricsAvailable) {
           local.likes = remote.likes + (local.liked ? 1 : 0);
-          local.reposts = remote.reposts;
+          local.reposts = remote.reposts + (local.reposted ? 1 : 0);
           local.views = remote.views;
           local.externalRepliesCount = remote.externalRepliesCount;
           local.externalRepliesAvailable = remote.externalRepliesAvailable;
