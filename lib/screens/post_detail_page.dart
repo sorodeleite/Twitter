@@ -107,7 +107,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
     final accent = theme.colorScheme.primary;
     final primaryText = isDark ? const Color(0xFFE7E9EA) : const Color(0xFF0F1419);
     final p = widget.post;
-    final media = p.mediaPath;
+    final media = p.mediaPaths;
 
     return Scaffold(
       appBar: AppBar(
@@ -183,14 +183,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           url: p.videoUrl!,
                           thumbnailUrl: p.videoThumbnailUrl,
                         ),
-                      ] else if (media != null && media.isNotEmpty) ...[
+                      ] else if (media.isNotEmpty) ...[
                         const SizedBox(height: 12),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(16),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxHeight: 380),
-                            child: AppMediaImage(path: media),
-                          ),
+                          child: PostImageCarousel(images: media, maxHeight: 380),
                         ),
                       ],
                       const SizedBox(height: 14),
