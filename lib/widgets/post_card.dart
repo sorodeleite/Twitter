@@ -230,19 +230,11 @@ class PostCard extends StatelessWidget {
                               children: [
                                 _TweetAction(
                                   icon: Icons.chat_bubble_outline_rounded,
-                                  count: post.accountId.startsWith('external-')
-                                      ? (post.externalRepliesAvailable ? post.externalRepliesCount : 0)
-                                      : post.replies.length,
+                                  count: post.replies.length +
+                                      (post.externalRepliesAvailable ? post.externalRepliesCount : 0),
                                   color: secondary,
-                                  onTap: post.accountId.startsWith('external-') && post.linkUrl != null
-                                      ? () => launchUrl(
-                                            Uri.parse(post.linkUrl!),
-                                            mode: LaunchMode.externalApplication,
-                                          )
-                                      : onOpenThread,
-                                  tooltip: post.accountId.startsWith('external-')
-                                      ? 'Ver conversa no X'
-                                      : 'Responder',
+                                  onTap: onOpenThread,
+                                  tooltip: 'Responder no app',
                                 ),
                                 _TweetAction(
                                   icon: Icons.repeat_rounded,
@@ -250,19 +242,12 @@ class PostCard extends StatelessWidget {
                                   active: post.reposted,
                                   color: secondary,
                                   activeColor: const Color(0xFF00BA7C),
-                                  onTap: post.accountId.startsWith('external-') && post.linkUrl != null
-                                      ? () => launchUrl(
-                                            Uri.parse(post.linkUrl!),
-                                            mode: LaunchMode.externalApplication,
-                                          )
-                                      : () {
-                                          post.reposted = !post.reposted;
-                                          post.reposts = (post.reposts + (post.reposted ? 1 : -1)).clamp(0, 1 << 30);
-                                          onChanged();
-                                        },
-                                  tooltip: post.accountId.startsWith('external-')
-                                      ? 'Ver reposts no X'
-                                      : 'Repostar',
+                                  onTap: () {
+                                    post.reposted = !post.reposted;
+                                    post.reposts = (post.reposts + (post.reposted ? 1 : -1)).clamp(0, 1 << 30);
+                                    onChanged();
+                                  },
+                                  tooltip: post.reposted ? 'Desfazer repost' : 'Repostar no app',
                                 ),
                                 _TweetAction(
                                   icon: post.liked
