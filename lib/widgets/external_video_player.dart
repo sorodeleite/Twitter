@@ -86,10 +86,15 @@ class _ExternalVideoPlayerState extends State<ExternalVideoPlayer> {
               const ColoredBox(color: Colors.black),
             if (_failed)
               Center(
-                child: FilledButton.tonalIcon(
-                  onPressed: widget.onOpenOriginal,
-                  icon: const Icon(Icons.open_in_new_rounded),
-                  label: const Text('Abrir vídeo no X'),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: Text(
+                    'Não foi possível reproduzir este vídeo.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               )
             else if (!_controller.value.isInitialized)
