@@ -193,36 +193,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           ),
                         ),
                       ],
-                      if (p.linkUrl != null && p.linkUrl!.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        InkWell(
-                          onTap: () => launchUrl(Uri.parse(p.linkUrl!),
-                              mode: LaunchMode.externalApplication),
-                          borderRadius: BorderRadius.circular(14),
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: theme.dividerColor, width: 0.8),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(Icons.link_rounded, size: 18, color: accent),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    p.linkUrl!,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: accent, fontSize: 13),
-                                  ),
-                                ),
-                                Icon(Icons.open_in_new_rounded, size: 15, color: secondary),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
                       const SizedBox(height: 14),
                       Text(
                         '${formatClock(p.createdAtMs)} · ${formatFullDateTime(p.createdAtMs).split('· ').last}'
@@ -539,10 +509,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                 _copyText();
               },
             ),
-            if (widget.post.linkUrl != null)
+            if (widget.post.linkUrl != null && widget.post.linkUrl!.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.open_in_new_rounded),
-                title: const Text('Abrir link'),
+                title: const Text('Ver publicação no X'),
                 onTap: () {
                   Navigator.pop(ctx);
                   launchUrl(Uri.parse(widget.post.linkUrl!),
