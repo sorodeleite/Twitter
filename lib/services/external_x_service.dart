@@ -279,6 +279,9 @@ class ExternalXService {
       name: (author['name'] ?? (tombstone ? 'Publicação indisponível' : 'Conta')).toString(),
       handle: '@$screenName',
       avatarEmoji: '♡',
+      avatarPath: author['avatar_url'] is String
+          ? author['avatar_url'] as String
+          : null,
       text: (status['text'] ?? status['message'] ?? 'Esta publicação não está disponível.').toString(),
       createdAtMs: timestamp == null
           ? DateTime.now().millisecondsSinceEpoch
