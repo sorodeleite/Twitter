@@ -281,19 +281,12 @@ class PostCard extends StatelessWidget {
                                   active: post.liked,
                                   color: secondary,
                                   activeColor: const Color(0xFFF91880),
-                                  onTap: post.accountId.startsWith('external-') && post.linkUrl != null
-                                      ? () => launchUrl(
-                                            Uri.parse(post.linkUrl!),
-                                            mode: LaunchMode.externalApplication,
-                                          )
-                                      : () {
-                                          post.liked = !post.liked;
-                                          post.likes = (post.likes + (post.liked ? 1 : -1)).clamp(0, 1 << 30);
-                                          onChanged();
-                                        },
-                                  tooltip: post.accountId.startsWith('external-')
-                                      ? 'Curtir no X'
-                                      : 'Curtir',
+                                  onTap: () {
+                                    post.liked = !post.liked;
+                                    post.likes = (post.likes + (post.liked ? 1 : -1)).clamp(0, 1 << 30);
+                                    onChanged();
+                                  },
+                                  tooltip: 'Curtir',
                                 ),
                                 _TweetAction(
                                   icon: Icons.bar_chart_rounded,
