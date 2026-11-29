@@ -6,12 +6,10 @@ class ExternalVideoPlayer extends StatefulWidget {
     super.key,
     required this.url,
     this.thumbnailUrl,
-    required this.onOpenOriginal,
   });
 
   final String url;
   final String? thumbnailUrl;
-  final VoidCallback onOpenOriginal;
 
   @override
   State<ExternalVideoPlayer> createState() => _ExternalVideoPlayerState();
