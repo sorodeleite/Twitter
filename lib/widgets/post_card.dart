@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../services/external_media_download_service.dart';
+
 import '../models.dart';
 import 'avatar_widget.dart';
 import 'external_video_player.dart';
@@ -342,6 +344,24 @@ class PostCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (post.videoUrl != null && post.videoUrl!.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.video_library_outlined),
+                title: const Text('Baixar vídeo'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _saveMedia(context, post.videoUrl!, isVideo: true);
+                },
+              ),
+            if (post.mediaPath != null && post.mediaPath!.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.download_outlined),
+                title: const Text('Baixar foto'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _saveMedia(context, post.mediaPath!, isVideo: false);
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.copy_all_outlined),
               title: const Text('Copiar texto'),
@@ -381,6 +401,25 @@ class PostCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _saveMedia(BuildContext context, String source, {required bool isVideo}) async {
+    try {
+      if (isVideo) {
+        await ExternalMediaDownloadService.saveVideo(source);
+      } else {
+        await ExternalMediaDownloadService.saveImage(source);
+      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(isVideo ? 'Vídeo salvo na galeria ♡' : 'Foto salva na galeria ♡')),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível salvar a mídia. Tente novamente.')),
+      );
+    }
   }
 
   void _openImageViewer(BuildContext context, String path) {
@@ -427,12 +466,18 @@ class TweetText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cleanText = text
+        .replaceAll(RegExp(r'\\bmedia\\b', caseSensitive: false), '')
+        .replaceAll(RegExp(r'[ \\t]{2,}'), ' ')
+        .replaceAll(RegExp(r' *\\n *'), '\\n')
+        .replaceAll(RegExp(r'\\n{3,}'), '\\n\\n')
+        .trim();
     final spans = <TextSpan>[];
     final regex = RegExp(r'([#@][\w\u00C0-\u017F]+)');
     var last = 0;
-    for (final m in regex.allMatches(text)) {
+    for (final m in regex.allMatches(cleanText)) {
       if (m.start > last) {
-        spans.add(TextSpan(text: text.substring(last, m.start)));
+        spans.add(TextSpan(text: cleanText.substring(last, m.start)));
       }
       spans.add(TextSpan(
         text: m.group(0),
@@ -440,8 +485,8 @@ class TweetText extends StatelessWidget {
       ));
       last = m.end;
     }
-    if (last < text.length) {
-      spans.add(TextSpan(text: text.substring(last)));
+    if (last < cleanText.length) {
+      spans.add(TextSpan(text: cleanText.substring(last)));
     }
     return Text.rich(TextSpan(style: style, children: spans));
   }
