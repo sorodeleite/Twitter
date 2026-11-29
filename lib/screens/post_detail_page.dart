@@ -72,7 +72,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
     final author = widget.accounts
         .where((a) => a.id == widget.post.accountId || a.handle == widget.post.handle)
         .firstOrNull;
-    if (author == null || !author.autoInteract || author.isMe) return;
+    if (author == null || author.id.startsWith('external-') ||
+        !author.autoInteract || author.isMe) return;
     if (author.id == 'illit' && !_rngBool()) return;
 
     final timer = Timer(const Duration(milliseconds: 2400), () {
@@ -204,8 +205,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           const SizedBox(width: 18),
                           _stat('${formatCount(p.likes)}', 'Curtidas'),
                           const SizedBox(width: 18),
-                          if (!p.accountId.startsWith('external-') || p.externalRepliesAvailable) ...[
-                            _stat('${formatCount(p.accountId.startsWith('external-') ? p.externalRepliesCount : p.replies.length)}', 'Respostas'),
+                          if (!p.accountId.startsWith('external-') ||
+                              p.externalRepliesAvailable || p.replies.isNotEmpty) ...[
+                            _stat('${formatCount(p.replies.length +
+                                (p.externalRepliesAvailable ? p.externalRepliesCount : 0))}', 'Respostas'),
                             const SizedBox(width: 18),
                           ],
                           _stat('${formatCount(p.bookmarked ? 1 : 0)}', 'Salvos'),
@@ -217,25 +220,19 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         children: [
                           IconButton(
                             tooltip: 'Responder',
-                            onPressed: p.accountId.startsWith('external-') && p.linkUrl != null
-                                ? () => launchUrl(Uri.parse(p.linkUrl!),
-                                    mode: LaunchMode.externalApplication)
-                                : () => _focusComposer(),
+                            onPressed: _focusComposer,
                             icon: Icon(Icons.chat_bubble_outline_rounded, color: secondary),
                           ),
                           IconButton(
                             tooltip: 'Repostar',
-                            onPressed: p.accountId.startsWith('external-') && p.linkUrl != null
-                                ? () => launchUrl(Uri.parse(p.linkUrl!),
-                                    mode: LaunchMode.externalApplication)
-                                : () {
-                                    setState(() {
-                                      p.reposted = !p.reposted;
-                                      p.reposts =
-                                          (p.reposts + (p.reposted ? 1 : -1)).clamp(0, 1 << 30);
-                                    });
-                                    widget.onChanged();
-                                  },
+                            onPressed: () {
+                              setState(() {
+                                p.reposted = !p.reposted;
+                                p.reposts =
+                                    (p.reposts + (p.reposted ? 1 : -1)).clamp(0, 1 << 30);
+                              });
+                              widget.onChanged();
+                            },
                             icon: Icon(Icons.repeat_rounded,
                                 color: p.reposted ? const Color(0xFF00BA7C) : secondary),
                           ),
@@ -275,7 +272,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   ),
                 ),
                 Divider(height: 0.7, thickness: 0.7, color: theme.dividerColor),
-                if (!p.accountId.startsWith('external-')) Padding(
+                Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
                   child: Row(
                     children: [
@@ -299,7 +296,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ],
                   ),
                 ),
-                if (!p.accountId.startsWith('external-') && p.replies.isEmpty)
+                if (p.replies.isEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 22, 20, 40),
                     child: Center(
@@ -310,13 +307,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ),
                     ),
                   ),
-                if (!p.accountId.startsWith('external-'))
-                  for (final r in p.replies) _buildReply(r, secondary, accent, theme),
+                for (final r in p.replies) _buildReply(r, secondary, accent, theme),
                 const SizedBox(height: 30),
               ],
             ),
           ),
-          if (!p.accountId.startsWith('external-')) _buildComposer(theme, secondary),
+          _buildComposer(theme, secondary),
         ],
       ),
     );
