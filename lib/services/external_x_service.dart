@@ -157,7 +157,7 @@ class ExternalXService {
         .replaceAll(RegExp(r'</p\s*>', caseSensitive: false), '\n\n')
         .replaceAll(RegExp(r'<[^>]*>'), ' ');
     return decoded
-        .replaceAll(RegExp(r'(^|\\n)\\s*media\\s*(?=\\n|$)', caseSensitive: false), '\\n')
+        .replaceAll(RegExp(r'(^|\n)\s*media\s*(?=\n|$)', caseSensitive: false), '\n')
         .replaceAll(RegExp(r'[ \t]+'), ' ')
         .replaceAll(RegExp(r'\n\s*\n\s*\n+'), '\n\n')
         .trim();
