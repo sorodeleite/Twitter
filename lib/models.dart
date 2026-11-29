@@ -199,6 +199,7 @@ class Post {
     this.bookmarked = false,
     this.repostedBy,
     this.replyToId,
+    this.quotedPost,
     List<Reply>? replies,
   }) : replies = replies ?? [];
 
@@ -231,6 +232,7 @@ class Post {
   bool bookmarked;
   String? repostedBy;
   String? replyToId;
+  Post? quotedPost;
   List<Reply> replies;
 
   String? get mediaPath => image ?? imageUrl;
@@ -265,6 +267,7 @@ class Post {
         'bookmarked': bookmarked,
         'repostedBy': repostedBy,
         'replyToId': replyToId,
+        'quotedPost': quotedPost?.toJson(),
         'replies': replies.map((r) => r.toJson()).toList(),
       };
 
@@ -298,6 +301,9 @@ class Post {
         bookmarked: j['bookmarked'] as bool? ?? false,
         repostedBy: j['repostedBy'] as String?,
         replyToId: j['replyToId'] as String?,
+        quotedPost: j['quotedPost'] is Map<String, dynamic>
+            ? Post.fromJson(j['quotedPost'] as Map<String, dynamic>)
+            : null,
         replies: (j['replies'] as List?)
                 ?.map((e) => Reply.fromJson(e as Map<String, dynamic>))
                 .toList() ??
