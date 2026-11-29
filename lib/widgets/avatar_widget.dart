@@ -173,6 +173,7 @@ class PostImageCarousel extends StatelessWidget {
         final actualWidth = cardHeight == maxHeight
             ? cardHeight * 0.60
             : cardWidth;
+        final itemWidth = actualWidth.toDouble();
 
         return SizedBox(
           height: cardHeight,
@@ -183,7 +184,7 @@ class PostImageCarousel extends StatelessWidget {
             itemCount: media.length,
             separatorBuilder: (_, __) => const SizedBox(width: 8),
             itemBuilder: (context, index) => SizedBox(
-              width: actualWidth,
+              width: itemWidth,
               height: cardHeight,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(13),
