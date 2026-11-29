@@ -181,6 +181,7 @@ class Post {
     this.verified = false,
     this.image,
     this.imageUrl,
+    List<String>? imageUrls,
     this.videoUrl,
     this.videoThumbnailUrl,
     this.externalMetricsAvailable = false,
@@ -201,7 +202,7 @@ class Post {
     this.replyToId,
     this.quotedPost,
     List<Reply>? replies,
-  }) : replies = replies ?? [];
+  }) : imageUrls = imageUrls ?? [], replies = replies ?? [];
 
   final String id;
   String accountId;
@@ -214,6 +215,7 @@ class Post {
   bool verified;
   String? image;
   String? imageUrl;
+  List<String> imageUrls;
   String? videoUrl;
   String? videoThumbnailUrl;
   bool externalMetricsAvailable;
@@ -236,6 +238,9 @@ class Post {
   List<Reply> replies;
 
   String? get mediaPath => image ?? imageUrl;
+  List<String> get mediaPaths => imageUrls.isNotEmpty
+      ? imageUrls.take(4).toList()
+      : (mediaPath != null && mediaPath!.isNotEmpty ? [mediaPath!] : []);
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -249,6 +254,7 @@ class Post {
         'verified': verified,
         'image': image,
         'imageUrl': imageUrl,
+        'imageUrls': imageUrls,
         'videoUrl': videoUrl,
         'videoThumbnailUrl': videoThumbnailUrl,
         'externalMetricsAvailable': externalMetricsAvailable,
@@ -283,6 +289,7 @@ class Post {
         verified: j['verified'] as bool? ?? false,
         image: j['image'] as String?,
         imageUrl: j['imageUrl'] as String?,
+        imageUrls: (j['imageUrls'] as List?)?.whereType<String>().take(4).toList() ?? [],
         videoUrl: j['videoUrl'] as String?,
         videoThumbnailUrl: j['videoThumbnailUrl'] as String?,
         externalMetricsAvailable: j['externalMetricsAvailable'] as bool? ?? false,
