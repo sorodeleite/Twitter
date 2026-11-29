@@ -508,7 +508,9 @@ class _MainShellState extends State<MainShell> with SingleTickerProviderStateMix
           local.videoThumbnailUrl = remote.videoThumbnailUrl;
           enrichedExisting = true;
         }
-        if (remote.imageUrl != null && local.imageUrl != remote.imageUrl) {
+        if (remote.mediaPaths.isNotEmpty &&
+            remote.mediaPaths.join('\n') != local.mediaPaths.join('\n')) {
+          local.imageUrls = List<String>.from(remote.mediaPaths);
           local.imageUrl = remote.imageUrl;
           enrichedExisting = true;
         }
