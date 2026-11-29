@@ -467,10 +467,10 @@ class TweetText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cleanText = text
-        .replaceAll(RegExp(r'\\bmedia\\b', caseSensitive: false), '')
-        .replaceAll(RegExp(r'[ \\t]{2,}'), ' ')
-        .replaceAll(RegExp(r' *\\n *'), '\\n')
-        .replaceAll(RegExp(r'\\n{3,}'), '\\n\\n')
+        .replaceAll(RegExp(r'\bmedia\b', caseSensitive: false), '')
+        .replaceAll(RegExp(r'[ \t]{2,}'), ' ')
+        .replaceAll(RegExp(r' *\n *'), '\n')
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
         .trim();
     final spans = <TextSpan>[];
     final regex = RegExp(r'([#@][\w\u00C0-\u017F]+)');
