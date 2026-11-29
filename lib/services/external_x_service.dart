@@ -230,12 +230,82 @@ class ExternalXService {
     }
   }
 
+  static Post? _quotedPostFromStatus(Map<String, dynamic> status) {
+    final author = status['author'] is Map
+        ? Map<String, dynamic>.from(status['author'] as Map)
+        : <String, dynamic>{};
+    final media = status['media'] is Map
+        ? Map<String, dynamic>.from(status['media'] as Map)
+        : <String, dynamic>{};
+
+    String? imageUrl;
+    final photos = media['photos'];
+    if (photos is List && photos.isNotEmpty && photos.first is Map) {
+      final url = (photos.first as Map)['url'];
+      if (url is String && url.startsWith('http')) imageUrl = url;
+    }
+
+    String? videoUrl;
+    String? thumbnailUrl;
+    final videos = media['videos'];
+    if (videos is List && videos.isNotEmpty && videos.first is Map) {
+      final video = videos.first as Map;
+      final formats = video['formats'];
+      if (formats is List) {
+        final mp4 = formats.whereType<Map>().where(
+          (format) => format['container'] == 'mp4' && format['url'] is String,
+        ).toList()
+          ..sort((a, b) => (_number(b['bitrate']) ?? 0).compareTo(_number(a['bitrate']) ?? 0));
+        if (mp4.isNotEmpty) videoUrl = mp4.first['url'] as String;
+      }
+      final fallback = video['url'];
+      if (videoUrl == null && fallback is String && fallback.startsWith('http')) {
+        videoUrl = fallback;
+      }
+      final thumb = video['thumbnail_url'];
+      if (thumb is String && thumb.startsWith('http')) thumbnailUrl = thumb;
+    }
+
+    final timestamp = _number(status['created_timestamp']);
+    final verification = author['verification'];
+    final verified = verification is Map && verification['verified'] == true;
+    final screenName = (author['screen_name'] ?? 'indisponivel').toString();
+    final statusId = (status['id'] ?? '').toString();
+    final tombstone = status['type'] == 'tombstone';
+
+    return Post(
+      id: 'quoted-$statusId',
+      accountId: 'quoted-$screenName',
+      name: (author['name'] ?? (tombstone ? 'Publicação indisponível' : 'Conta')).toString(),
+      handle: '@$screenName',
+      avatarEmoji: '♡',
+      text: (status['text'] ?? status['message'] ?? 'Esta publicação não está disponível.').toString(),
+      createdAtMs: timestamp == null
+          ? DateTime.now().millisecondsSinceEpoch
+          : timestamp * 1000,
+      verified: verified,
+      imageUrl: imageUrl,
+      videoUrl: videoUrl,
+      videoThumbnailUrl: thumbnailUrl,
+      linkUrl: status['url'] is String ? status['url'] as String : null,
+      likes: _number(status['likes']) ?? 0,
+      reposts: _number(status['reposts']) ?? 0,
+      views: _number(status['views']) ?? 0,
+      isBot: false,
+    );
+  }
+
   static Future<void> _enrichPost(Post post) async {
-    final match = RegExp(r'/status/(\d+)').firstMatch(post.linkUrl ?? '');
+    final match = RegExp(r'/status/(\\d+)').firstMatch(post.linkUrl ?? '');
     final id = match?.group(1);
     if (id == null) return;
     final status = await _fetchStatus(id);
     if (status == null) return;
+
+    final quote = status['quote'];
+    if (quote is Map) {
+      post.quotedPost = _quotedPostFromStatus(Map<String, dynamic>.from(quote));
+    }
 
     final likes = _number(status['likes']);
     final reposts = _number(status['reposts']);
