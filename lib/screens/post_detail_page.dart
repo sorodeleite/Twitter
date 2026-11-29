@@ -182,10 +182,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         ExternalVideoPlayer(
                           url: p.videoUrl!,
                           thumbnailUrl: p.videoThumbnailUrl,
-                          onOpenOriginal: () => launchUrl(
-                            Uri.parse(p.linkUrl!),
-                            mode: LaunchMode.externalApplication,
-                          ),
                         ),
                       ] else if (media != null && media.isNotEmpty) ...[
                         const SizedBox(height: 12),
