@@ -159,10 +159,6 @@ class PostCard extends StatelessWidget {
                             ExternalVideoPlayer(
                               url: post.videoUrl!,
                               thumbnailUrl: post.videoThumbnailUrl,
-                              onOpenOriginal: () => launchUrl(
-                                Uri.parse(post.linkUrl!),
-                                mode: LaunchMode.externalApplication,
-                              ),
                             ),
                           ] else if (media != null && media.isNotEmpty) ...[
                             const SizedBox(height: 10),
@@ -552,14 +548,6 @@ class _QuotedPostCard extends StatelessWidget {
                 child: ExternalVideoPlayer(
                   url: post.videoUrl!,
                   thumbnailUrl: post.videoThumbnailUrl,
-                  onOpenOriginal: () {
-                    if (post.linkUrl != null) {
-                      launchUrl(
-                        Uri.parse(post.linkUrl!),
-                        mode: LaunchMode.externalApplication,
-                      );
-                    }
-                  },
                 ),
               ),
             ] else if (post.mediaPath != null && post.mediaPath!.isNotEmpty) ...[
