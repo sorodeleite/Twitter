@@ -145,6 +145,15 @@ class PostCard extends StatelessWidget {
                               accent: accent,
                             ),
                           ),
+                          if (post.quotedPost != null) ...[
+                            const SizedBox(height: 10),
+                            _QuotedPostCard(
+                              post: post.quotedPost!,
+                              accent: accent,
+                              secondary: secondary,
+                              primaryText: primaryText,
+                            ),
+                          ],
                           if (post.videoUrl != null && post.videoUrl!.isNotEmpty) ...[
                             const SizedBox(height: 10),
                             ExternalVideoPlayer(
@@ -445,6 +454,117 @@ class PostCard extends StatelessWidget {
                 onPressed: () => Navigator.pop(ctx),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuotedPostCard extends StatelessWidget {
+  const _QuotedPostCard({
+    required this.post,
+    required this.accent,
+    required this.secondary,
+    required this.primaryText,
+  });
+
+  final Post post;
+  final Color accent;
+  final Color secondary;
+  final Color primaryText;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: post.linkUrl != null
+          ? () => launchUrl(
+                Uri.parse(post.linkUrl!),
+                mode: LaunchMode.externalApplication,
+              )
+          : null,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          border: Border.all(color: theme.dividerColor, width: 0.8),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                AvatarWidget(
+                  emoji: post.avatarEmoji,
+                  imagePath: post.avatarPath,
+                  radius: 11,
+                ),
+                const SizedBox(width: 7),
+                Flexible(
+                  child: Text(
+                    post.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: primaryText,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                if (post.verified) ...[
+                  const SizedBox(width: 3),
+                  VerifiedBadge(size: 13),
+                ],
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    '${post.handle} · ${formatRelativeTime(post.createdAtMs)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: secondary, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+            if (post.text.trim().isNotEmpty) ...[
+              const SizedBox(height: 7),
+              TweetText(
+                text: post.text,
+                style: TextStyle(fontSize: 13.5, height: 1.35, color: primaryText),
+                accent: accent,
+              ),
+            ],
+            if (post.videoUrl != null && post.videoUrl!.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: ExternalVideoPlayer(
+                  url: post.videoUrl!,
+                  thumbnailUrl: post.videoThumbnailUrl,
+                  onOpenOriginal: () {
+                    if (post.linkUrl != null) {
+                      launchUrl(
+                        Uri.parse(post.linkUrl!),
+                        mode: LaunchMode.externalApplication,
+                      );
+                    }
+                  },
+                ),
+              ),
+            ] else if (post.mediaPath != null && post.mediaPath!.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 180),
+                  child: AppMediaImage(path: post.mediaPath!),
+                ),
+              ),
+            ],
           ],
         ),
       ),
