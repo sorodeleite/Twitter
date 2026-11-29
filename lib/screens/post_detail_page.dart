@@ -244,16 +244,13 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           ),
                           IconButton(
                             tooltip: 'Curtir',
-                            onPressed: p.accountId.startsWith('external-') && p.linkUrl != null
-                                ? () => launchUrl(Uri.parse(p.linkUrl!),
-                                    mode: LaunchMode.externalApplication)
-                                : () {
-                                    setState(() {
-                                      p.liked = !p.liked;
-                                      p.likes = (p.likes + (p.liked ? 1 : -1)).clamp(0, 1 << 30);
-                                    });
-                                    widget.onChanged();
-                                  },
+                            onPressed: () {
+                              setState(() {
+                                p.liked = !p.liked;
+                                p.likes = (p.likes + (p.liked ? 1 : -1)).clamp(0, 1 << 30);
+                              });
+                              widget.onChanged();
+                            },
                             icon: Icon(
                               p.liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                               color: p.liked ? const Color(0xFFF91880) : secondary,
