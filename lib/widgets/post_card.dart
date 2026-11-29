@@ -30,7 +30,7 @@ class PostCard extends StatelessWidget {
     final accent = theme.colorScheme.primary;
     final secondary = isDark ? const Color(0xFF71767B) : const Color(0xFF536471);
     final primaryText = isDark ? const Color(0xFFE7E9EA) : const Color(0xFF0F1419);
-    final media = post.mediaPath;
+    final media = post.mediaPaths;
 
     return Column(
       children: [
@@ -160,22 +160,13 @@ class PostCard extends StatelessWidget {
                               url: post.videoUrl!,
                               thumbnailUrl: post.videoThumbnailUrl,
                             ),
-                          ] else if (media != null && media.isNotEmpty) ...[
+                          ] else if (media.isNotEmpty) ...[
                             const SizedBox(height: 10),
-                            GestureDetector(
-                              onTap: () => _openImageViewer(context, media),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(16),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: theme.dividerColor, width: 0.7),
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(maxHeight: 290),
-                                    child: AppMediaImage(path: media),
-                                  ),
-                                ),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: PostImageCarousel(
+                                images: media,
+                                onImageTap: (path) => _openImageViewer(context, path),
                               ),
                             ),
                           ],
@@ -545,15 +536,9 @@ class _QuotedPostCard extends StatelessWidget {
                   thumbnailUrl: post.videoThumbnailUrl,
                 ),
               ),
-            ] else if (post.mediaPath != null && post.mediaPath!.isNotEmpty) ...[
+            ] else if (post.mediaPaths.isNotEmpty) ...[
               const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 180),
-                  child: AppMediaImage(path: post.mediaPath!),
-                ),
-              ),
+              PostImageCarousel(images: post.mediaPaths, maxHeight: 180),
             ],
           ],
         ),
