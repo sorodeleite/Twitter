@@ -179,7 +179,9 @@ class PostCard extends StatelessWidget {
                               ),
                             ),
                           ],
-                          if (post.linkUrl != null && post.linkUrl!.isNotEmpty) ...[
+                          if (!post.accountId.startsWith('external-') &&
+                              post.linkUrl != null &&
+                              post.linkUrl!.isNotEmpty) ...[
                             const SizedBox(height: 10),
                             InkWell(
                               onTap: () => launchUrl(
