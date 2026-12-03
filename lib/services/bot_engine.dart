@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../models.dart';
+import '../data/community_accounts.dart';
 
 /// Motor que dá "vida" às contas de amigas e bots: respostas no jeito de
 /// escrever de cada uma, DMs e pequenas variações de humor.
@@ -110,6 +111,7 @@ class BotEngine {
           followingCount: 48,
           followersCount: 62,
         ),
+        ...communityAccounts(),
       ];
 
   static const _emojisFallback = ['♡', '✨', '🥺'];
