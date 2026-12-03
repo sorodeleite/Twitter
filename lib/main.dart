@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models.dart';
+import 'data/community_accounts.dart';
 import 'screens/accounts_page.dart';
 import 'screens/compose_page.dart';
 import 'screens/dm_page.dart';
@@ -307,6 +308,11 @@ class _MainShellState extends State<MainShell> with SingleTickerProviderStateMix
     }
     if (!accounts.any((a) => a.isIllit)) {
       accounts.add(BotEngine.defaultAccounts()[1]);
+    }
+    for (final communityAccount in communityAccounts()) {
+      if (!accounts.any((a) => a.id == communityAccount.id)) {
+        accounts.add(communityAccount);
+      }
     }
 
     final rawPosts = widget.prefs.getString('posts_v3');
